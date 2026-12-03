@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basic SQL Queries: DDL, DML, DQL – Session Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3FBF5;--ink:#14301F;--mut:#4d6b58;--g:#2E9E5B;--gl:#DFF5E6;--ddl:#3B82F6;--dml:#F59E0B;--dql:#8B5CF6;--dcl:#EC4899;--tcl:#0D9488;--red:#EF4444;--line:#cfe8d7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif}
+header{background:linear-gradient(120deg,#DFF5E6,#fff 60%);padding:30px 20px 18px;border-bottom:3px solid var(--g)}
+.wrap{max-width:1000px;margin:auto}
+h1{margin:0 0 6px;font-size:clamp(26px,5vw,42px);font-weight:800}
+header p{margin:0;color:var(--mut)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{padding:4px 14px;border-radius:99px;color:#fff;font-weight:800;font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px}
+nav .sub{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 12px 8px;font-size:13px;font-weight:700}
+nav button.tab{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 16px;font:700 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+nav button.tab:hover{border-color:var(--c)}nav button.tab.on{background:var(--c);border-color:var(--c);color:#fff}
+#status{padding:2px 12px;border-radius:99px;background:#fef3c7}#status.ok{background:#d1fae5}#status.bad{background:#fee2e2}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{padding:22px 16px 60px}
+.pane{display:none}.pane.on{display:block;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:28px;margin:6px 0 4px;color:var(--c)}h3{margin:22px 0 8px;color:var(--c)}h4{margin:14px 0 4px}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin:12px 0}
+.rule{border-left:8px solid var(--c);background:#fff;border-radius:12px;padding:12px 16px;margin:14px 0;font-weight:700;font-size:17px;box-shadow:0 2px 0 var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+pre.code{background:#10281A;color:#e6f7ec;border-radius:12px;padding:12px 14px;margin:8px 0;overflow-x:auto;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+.k{color:#7dd3fc;font-weight:700}.s{color:#fcd34d}.n{color:#f9a8d4}.cm{color:#86a893}
+.btn{background:var(--c,var(--g));color:#fff;border:0;border-radius:12px;padding:8px 16px;font:800 14px Nunito,sans-serif;cursor:pointer;margin:4px 6px 4px 0}
+.btn:hover{filter:brightness(1.1)}.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.bar{margin-top:-4px}
+.out{margin-bottom:10px}
+.res{margin:6px 0;padding:7px 12px;border-radius:10px;font-weight:700;font-size:14px}
+.res.ok{background:#d1fae5;border:2px solid var(--g)}.res.no{background:#fee2e2;border:2px solid var(--red)}
+.stl{font:12px ui-monospace,Menlo,monospace;color:var(--mut);margin-top:8px}
+.cap{font-weight:800;margin:8px 0 0;font-size:14px}
+.ts{overflow-x:auto;margin:6px 0}
+table.t{border-collapse:separate;border-spacing:0;font-size:14px;min-width:260px;border-radius:10px;overflow:hidden;border:2px solid var(--c,var(--g))}
+.t th{background:var(--c,var(--g));color:#fff;padding:6px 12px;text-align:left;white-space:nowrap}.t td{padding:5px 12px;border-top:1px solid var(--line);background:#fff;white-space:nowrap}
+.nl{color:#9ca3af}
+table.cs{width:100%;border-collapse:collapse;font-size:14px}.cs th,.cs td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;background:#fff}.cs th{background:var(--c,var(--g));color:#fff}
+.tag{display:inline-block;padding:1px 10px;border-radius:8px;color:#fff;font-weight:800;font-size:13px;white-space:nowrap}
+.warn{background:#fff7ed;border:2px solid var(--red);border-radius:12px;padding:10px 14px;margin:10px 0}
+.tip{background:var(--gl);border-radius:12px;padding:10px 14px;margin:10px 0}
+.say{background:#fff;border:2px dashed var(--c);border-radius:12px;padding:10px 14px;margin-top:10px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.steps span{padding:6px 14px;border-radius:99px;color:#fff;font-weight:800;font-size:14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 14px;margin:6px 0;font:600 15px Nunito,sans-serif;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--g)}.opt.ok{background:#d1fae5;border-color:var(--g)}.opt.no{background:#fee2e2;border-color:var(--red)}
+.mnemonic{text-align:center;font-size:19px;font-weight:800;padding:14px;background:#fff;border:3px solid var(--g);border-radius:16px;margin:18px 0}
+textarea.ed{width:100%;min-height:130px;border:2px solid var(--line);border-radius:12px;padding:10px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink);resize:vertical}
+.in{border:2px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;background:#fff;color:var(--ink);max-width:100%}
+.chip{border:2px solid var(--g);background:#fff;border-radius:99px;padding:3px 12px;margin:3px 4px 3px 0;font:700 13px Nunito,sans-serif;cursor:pointer;color:var(--ink)}.chip:hover{background:var(--gl)}
+label.ck{display:inline-block;margin:2px 10px 2px 0;font-weight:700;font-size:14px}
+.ghost{border:3px dashed var(--red);border-radius:12px;padding:18px;text-align:center;font-weight:800;color:#b91c1c;background:#fff7ed}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+code{background:#e7f6ec;padding:1px 6px;border-radius:6px;font-size:.92em}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){.pane.on{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🗃️ Basic SQL Queries</h1>
+<p>DDL builds the structure, DML changes the data, DQL asks questions, DCL controls access, TCL manages transactions. Every example runs live in your browser.</p>
+<div class="badges"><span class="badge" style="background:var(--ddl)">DDL · CREATE ALTER DROP TRUNCATE</span><span class="badge" style="background:var(--dml)">DML · INSERT UPDATE DELETE</span><span class="badge" style="background:var(--dql)">DQL · SELECT</span><span class="badge" style="background:var(--dcl)">DCL · GRANT REVOKE</span><span class="badge" style="background:var(--tcl)">TCL · COMMIT ROLLBACK SAVEPOINT</span></div>
+</div></header>
+<nav><div class="wrap"><div class="tabs" id="tabs"></div><div class="sub"><span id="status">⏳ SQL engine loading…</span><button class="btn alt" id="rst" style="margin:0;padding:3px 12px">↩️ Reset practice DB</button></div></div></nav>
+<main><div class="wrap" id="panes">
+
+<!-- ================= OVERVIEW ================= -->
+<section class="pane" id="p-ov" data-name="Overview" data-c="#2E9E5B" style="--c:#2E9E5B">
+<h2>SQL at a glance</h2>
+<div class="rule"><b>SQL</b> (Structured Query Language) is the standard language for relational databases. Its commands are grouped by <u>what they do</u>.</div>
+<svg viewBox="0 0 600 190" width="600" role="img" aria-label="DDL builds the cabinet, DML edits the papers, DQL looks things up, DCL hands out keys, TCL saves or undoes changes"><g font-weight="800" text-anchor="middle"><rect x="4" y="8" width="112" height="174" rx="14" fill="#3B82F6" fill-opacity=".14" stroke="#3B82F6" stroke-width="3"/><text x="60" y="56" font-size="34">🏗️</text><text x="60" y="84" font-size="17" fill="#1d4ed8">DDL</text><text x="60" y="106" font-size="12" font-weight="700">Build the cabinet</text><text x="60" y="124" font-size="10.5" font-weight="600">tables · columns</text><text x="60" y="150" font-size="10" fill="#1d4ed8">CREATE ALTER</text><text x="60" y="164" font-size="10" fill="#1d4ed8">DROP TRUNCATE</text><rect x="123" y="8" width="112" height="174" rx="14" fill="#F59E0B" fill-opacity=".14" stroke="#F59E0B" stroke-width="3"/><text x="179" y="56" font-size="34">✍️</text><text x="179" y="84" font-size="17" fill="#b45309">DML</text><text x="179" y="106" font-size="12" font-weight="700">Edit the papers</text><text x="179" y="124" font-size="10.5" font-weight="600">rows inside tables</text><text x="179" y="150" font-size="10" fill="#b45309">INSERT UPDATE</text><text x="179" y="164" font-size="10" fill="#b45309">DELETE</text><rect x="242" y="8" width="112" height="174" rx="14" fill="#8B5CF6" fill-opacity=".14" stroke="#8B5CF6" stroke-width="3"/><text x="298" y="56" font-size="34">🔍</text><text x="298" y="84" font-size="17" fill="#6d28d9">DQL</text><text x="298" y="106" font-size="12" font-weight="700">Look things up</text><text x="298" y="124" font-size="10.5" font-weight="600">read only</text><text x="298" y="150" font-size="10" fill="#6d28d9">SELECT</text><rect x="361" y="8" width="112" height="174" rx="14" fill="#EC4899" fill-opacity=".14" stroke="#EC4899" stroke-width="3"/><text x="417" y="56" font-size="34">🔑</text><text x="417" y="84" font-size="17" fill="#be185d">DCL</text><text x="417" y="106" font-size="12" font-weight="700">Hand out keys</text><text x="417" y="124" font-size="10.5" font-weight="600">who may do what</text><text x="417" y="150" font-size="10" fill="#be185d">GRANT</text><text x="417" y="164" font-size="10" fill="#be185d">REVOKE</text><rect x="480" y="8" width="112" height="174" rx="14" fill="#0D9488" fill-opacity=".14" stroke="#0D9488" stroke-width="3"/><text x="536" y="56" font-size="34">🔄</text><text x="536" y="84" font-size="17" fill="#0f766e">TCL</text><text x="536" y="106" font-size="12" font-weight="700">Save or undo</text><text x="536" y="124" font-size="10.5" font-weight="600">groups of changes</text><text x="536" y="150" font-size="10" fill="#0f766e">COMMIT ROLLBACK</text><text x="536" y="164" font-size="10" fill="#0f766e">SAVEPOINT</text></g></svg>
+<div class="ts"><table class="cs"><tr><th>Category</th><th>Full form</th><th>Purpose</th><th>Commands</th></tr>
+<tr><td><span class="tag" style="background:var(--ddl)">DDL</span></td><td>Data Definition Language</td><td>Defines database structure</td><td>CREATE, ALTER, DROP, TRUNCATE</td></tr>
+<tr><td><span class="tag" style="background:var(--dml)">DML</span></td><td>Data Manipulation Language</td><td>Modifies table data</td><td>INSERT, UPDATE, DELETE</td></tr>
+<tr><td><span class="tag" style="background:var(--dql)">DQL</span></td><td>Data Query Language</td><td>Retrieves data</td><td>SELECT</td></tr>
+<tr><td><span class="tag" style="background:var(--dcl)">DCL</span></td><td>Data Control Language</td><td>Controls permissions</td><td>GRANT, REVOKE</td></tr>
+<tr><td><span class="tag" style="background:var(--tcl)">TCL</span></td><td>Transaction Control Language</td><td>Manages transactions</td><td>COMMIT, ROLLBACK, SAVEPOINT</td></tr></table></div>
+<div class="tip">Some textbooks file SELECT under DML. We separate it as DQL because it only <i>reads</i>.</div>
+<div class="grid">
+<div class="card" style="border-color:var(--dcl)"><span class="tag" style="background:var(--dcl)">DCL</span> <b>Who is allowed to do what</b>
+<pre class="code">GRANT SELECT, INSERT ON students TO analyst;
+REVOKE INSERT ON students FROM analyst;</pre>GRANT gives a user or role a privilege, REVOKE takes it back. (SQLite, used in the playground, has no users, so these are shown, not run.)</div>
+<div class="card" style="border-color:var(--tcl)"><span class="tag" style="background:var(--tcl)">TCL</span> <b>Save or undo a group of changes</b>
+<pre class="code">BEGIN;
+UPDATE students SET score = 70 WHERE student_id = 7;
+SAVEPOINT after_first;
+DELETE FROM students WHERE student_id = 10;
+ROLLBACK TO after_first;
+COMMIT;</pre>COMMIT makes changes permanent, ROLLBACK undoes them, SAVEPOINT marks a point you can roll back to. You already used BEGIN and ROLLBACK in the DML tab.</div>
+</div>
+<h3>Ground rules of SQL</h3>
+<div class="grid">
+<div class="card">🔤 <b>Keywords are case-insensitive</b>, but UPPERCASE keywords and lowercase names read best.</div>
+<div class="card">🔚 <b>End statements with <code>;</code></b> so several can run together.</div>
+<div class="card">💬 <b>Text goes in single quotes</b> <code>'Chennai'</code>. Double quotes are for identifiers.</div>
+<div class="card">📝 <b>Comments:</b> <code>-- one line</code> or <code>/* block */</code>.</div>
+<div class="card">🏷️ <b>Names:</b> snake_case, no spaces, no reserved words (<code>order</code>, <code>group</code>).</div>
+<div class="card">↔️ <b>Whitespace is free.</b> Put each clause on its own line.</div>
+</div>
+<h3>Our practice table</h3>
+<p>A real SQLite engine runs inside this page. All examples share one practice database, so use <b>↩️ Reset practice DB</b> (top right) any time. Note the NULLs: Gita has no score yet and Hari has no city.</p>
+<div id="ovT"></div>
+<h3>🎯 Quick game: which category?</h3>
+<div class="card"><pre class="code" id="gq" style="margin-top:0"></pre><button class="btn" data-g="DDL" style="--c:var(--ddl)">DDL</button><button class="btn" data-g="DML" style="--c:var(--dml)">DML</button><button class="btn" data-g="DQL" style="--c:var(--dql)">DQL</button><button class="btn" data-g="DCL" style="--c:var(--dcl)">DCL</button><button class="btn" data-g="TCL" style="--c:var(--tcl)">TCL</button><div class="say" id="gf">Choose a category.</div></div>
+</section>
+
+<!-- ================= DDL ================= -->
+<section class="pane" id="p-ddl" data-name="DDL" data-c="#3B82F6" style="--c:#3B82F6">
+<h2>🏗️ DDL: Data Definition Language</h2>
+<div class="rule">DDL commands <u>define or change the structure</u> (the schema): tables, columns, indexes, views. They never touch individual rows.</div>
+<div class="tip">⚠️ In MySQL and Oracle, DDL statements <b>commit automatically</b> and can’t be rolled back. PostgreSQL and SQL Server allow DDL inside a transaction.</div>
+
+<h3>1 · CREATE</h3>
+<p>Creates a new object. Most often a table: you name each column and give it a <b>data type</b> and optional <b>constraints</b>.</p>
+<pre class="code">CREATE TABLE table_name (
+  column1 datatype [constraints],
+  column2 datatype [constraints]
+);</pre>
+<div class="grid">
+<div class="card"><b>INT / INTEGER</b><br>whole numbers: 25</div>
+<div class="card"><b>DECIMAL(p,s)</b><br>exact decimals: DECIMAL(8,2) → 4999.50</div>
+<div class="card"><b>VARCHAR(n) / TEXT</b><br>text: 'Asha'</div>
+<div class="card"><b>DATE / TIMESTAMP</b><br>dates and times: '2025-01-10'</div>
+<div class="card"><b>BOOLEAN</b><br>true / false (BIT in SQL Server)</div>
+</div>
+<h4>Create a table with constraints</h4>
+<pre class="code run">CREATE TABLE courses (
+  course_id   INTEGER PRIMARY KEY,
+  course_name TEXT NOT NULL,
+  fee         INTEGER DEFAULT 0
+);</pre>
+<h4>Only create it if it doesn’t exist yet</h4>
+<pre class="code run">CREATE TABLE IF NOT EXISTS courses (
+  course_id   INTEGER PRIMARY KEY,
+  course_name TEXT NOT NULL,
+  fee         INTEGER DEFAULT 0
+);</pre>
+<h4>Create a copy of a query result</h4>
+<pre class="code run">DROP TABLE IF EXISTS python_students;
+CREATE TABLE python_students AS
+SELECT name, score FROM students WHERE course = 'Python';</pre>
+<p>CREATE also builds other objects: <code>CREATE DATABASE shop;</code> <code>CREATE INDEX idx_city ON students(city);</code> <code>CREATE VIEW v AS SELECT …;</code></p>
+
+<h3>2 · ALTER</h3>
+<p>Changes an existing table without losing its data. Syntax <b>differs between databases</b>:</p>
+<div class="ts"><table class="cs"><tr><th>Operation</th><th>PostgreSQL / standard</th><th>MySQL</th><th>SQL Server</th></tr>
+<tr><td>Add column</td><td colspan="3">ALTER TABLE t ADD COLUMN c type;  <i>(SQL Server: ADD c type)</i></td></tr>
+<tr><td>Drop column</td><td colspan="3">ALTER TABLE t DROP COLUMN c;</td></tr>
+<tr><td>Rename column</td><td>RENAME COLUMN a TO b</td><td>RENAME COLUMN a TO b (8.0+)</td><td>EXEC sp_rename 't.a','b','COLUMN'</td></tr>
+<tr><td>Change data type</td><td>ALTER COLUMN c TYPE type</td><td>MODIFY COLUMN c type</td><td>ALTER COLUMN c type</td></tr>
+<tr><td>Rename table</td><td>RENAME TO new_name</td><td>RENAME TO new_name</td><td>EXEC sp_rename 'old','new'</td></tr>
+<tr><td>Add constraint</td><td colspan="3">ADD CONSTRAINT chk_age CHECK (age &gt;= 16)</td></tr></table></div>
+<p>The practice engine is SQLite, which supports add, rename and drop of columns but not changing a column’s type. Run these <b>in order 1 → 2 → 3</b>:</p>
+<pre class="code run">ALTER TABLE students ADD COLUMN phone TEXT;</pre>
+<pre class="code run">ALTER TABLE students RENAME COLUMN phone TO mobile;</pre>
+<pre class="code run">ALTER TABLE students DROP COLUMN mobile;</pre>
+<div class="warn">Existing rows get <b>NULL</b> in a newly added column (or its DEFAULT). Dropping a column deletes its data permanently.</div>
+
+<h3>3 · DROP</h3>
+<p>Removes an object completely: its <b>structure, data, indexes and constraints</b>. There is no undo.</p>
+<pre class="code">DROP TABLE table_name;
+DROP TABLE IF EXISTS table_name;   -- no error if missing
+-- also: DROP DATABASE, DROP INDEX, DROP VIEW</pre>
+<pre class="code run">CREATE TABLE temp_demo (id INTEGER);
+DROP TABLE temp_demo;
+DROP TABLE IF EXISTS temp_demo;</pre>
+<div class="tip">A table referenced by a foreign key usually can’t be dropped until the child table is dropped first (or you use <code>CASCADE</code> in PostgreSQL).</div>
+
+<h3>4 · TRUNCATE</h3>
+<p>Empties a table: <b>all rows are removed, the structure stays</b>. It is DDL, so there is no <code>WHERE</code>.</p>
+<pre class="code">TRUNCATE TABLE table_name;</pre>
+<p><b>Compare the three “removal” commands.</b> Click each button to see what survives:</p>
+<div class="card"><div id="wT"></div><div><button class="btn" data-w="del" style="--c:var(--dml)">DELETE … WHERE name='Dev'</button><button class="btn" data-w="trunc">TRUNCATE TABLE</button><button class="btn" data-w="drop" style="--c:var(--red)">DROP TABLE</button><button class="btn alt" data-w="reset">↩️ Reset</button></div><div class="say" id="wM">Pick a command.</div></div>
+<div class="ts"><table class="cs"><tr><th></th><th>DELETE</th><th>TRUNCATE</th><th>DROP</th></tr>
+<tr><td><b>Category</b></td><td>DML</td><td>DDL</td><td>DDL</td></tr>
+<tr><td><b>Removes</b></td><td>chosen rows (or all)</td><td>all rows</td><td>the whole table</td></tr>
+<tr><td><b>WHERE clause</b></td><td>✅ yes</td><td>❌ no</td><td>❌ no</td></tr>
+<tr><td><b>Structure kept?</b></td><td>✅</td><td>✅</td><td>❌</td></tr>
+<tr><td><b>Speed on big tables</b></td><td>slower (row by row)</td><td>very fast</td><td>very fast</td></tr>
+<tr><td><b>Rollback</b></td><td>✅ inside a transaction</td><td>PostgreSQL, SQL Server: yes. MySQL, Oracle: no</td><td>same as TRUNCATE</td></tr>
+<tr><td><b>Auto-increment counter</b></td><td>continues</td><td>usually resets (PostgreSQL: RESTART IDENTITY)</td><td>n/a</td></tr>
+<tr><td><b>Triggers</b></td><td>fire</td><td>don’t fire</td><td>n/a</td></tr></table></div>
+<p>SQLite has no TRUNCATE, so the playground quietly runs <code>DELETE FROM</code> instead. The idea is the same:</p>
+<pre class="code run">DROP TABLE IF EXISTS students_copy;
+CREATE TABLE students_copy AS SELECT * FROM students;
+TRUNCATE TABLE students_copy;
+SELECT COUNT(*) AS rows_left FROM students_copy;</pre>
+</section>
+
+<!-- ================= DML ================= -->
+<section class="pane" id="p-dml" data-name="DML" data-c="#F59E0B" style="--c:#D97706">
+<h2>✍️ DML: Data Manipulation Language</h2>
+<div class="rule">DML commands <u>change the data inside tables</u>: add rows, modify values, remove rows. The structure stays the same.</div>
+<div class="tip">DML can be wrapped in a <b>transaction</b> (<code>BEGIN … COMMIT / ROLLBACK</code>), so a mistake can be undone. After each run you’ll see the table as it stands now.</div>
+
+<h3>1 · INSERT</h3>
+<pre class="code">INSERT INTO table_name (col1, col2, ...)
+VALUES (value1, value2, ...);</pre>
+<h4>Single row (always list the columns)</h4>
+<pre class="code run">INSERT INTO students (student_id, name, city, age, course, score, joined_on)
+VALUES (11, 'Kiran', 'Chennai', 27, 'SQL', 80, '2025-03-20');</pre>
+<h4>Several rows in one statement</h4>
+<pre class="code run">INSERT INTO students (student_id, name, city, age, course, score, joined_on)
+VALUES
+  (12, 'Lata', 'Pune', 22, 'Python', 72, '2025-03-22'),
+  (13, 'Mohan', 'Mumbai', 30, 'ML', 90, '2025-03-25');</pre>
+<h4>Only some columns: the rest become NULL (or their DEFAULT)</h4>
+<pre class="code run">INSERT INTO students (student_id, name) VALUES (14, 'Nila');</pre>
+<h4>INSERT … SELECT: copy rows from a query</h4>
+<pre class="code run">CREATE TABLE IF NOT EXISTS top_students (name TEXT, score INTEGER);
+INSERT INTO top_students
+SELECT name, score FROM students WHERE score &gt;= 90;</pre>
+<div class="warn">Run example 1 twice and the second run fails: <b>student_id is the PRIMARY KEY</b>, so duplicates are rejected. Constraints protect every INSERT. Values must match the column order and types; text and dates need quotes.</div>
+
+<h3>2 · UPDATE</h3>
+<pre class="code">UPDATE table_name
+SET col1 = value1, col2 = value2
+WHERE condition;</pre>
+<h4>One row, found by its primary key</h4>
+<pre class="code run">UPDATE students SET score = 70 WHERE student_id = 7;</pre>
+<h4>Several columns, using the old value</h4>
+<pre class="code run">UPDATE students
+SET city = 'Pune', age = age + 1
+WHERE name = 'Dev';</pre>
+<h4>Many rows: a bonus for everyone in SQL</h4>
+<pre class="code run">UPDATE students SET score = score + 5 WHERE course = 'SQL';</pre>
+<div class="warn"><b>⚠️ No WHERE = every row.</b> This is the classic disaster. Try it, then press ↩️ Reset:
+<pre class="code run">UPDATE students SET course = 'Python';</pre></div>
+<h4>A safe routine for UPDATE and DELETE</h4>
+<div class="steps"><span style="background:#3B82F6">1 SELECT with the same WHERE</span>→<span style="background:#F59E0B">2 BEGIN</span>→<span style="background:#8B5CF6">3 run the change</span>→<span style="background:#0D9488">4 check rows affected</span>→<span style="background:#2E9E5B">5 COMMIT or ROLLBACK</span></div>
+
+<h3>3 · DELETE</h3>
+<pre class="code">DELETE FROM table_name
+WHERE condition;</pre>
+<pre class="code run">DELETE FROM students WHERE student_id = 10;</pre>
+<pre class="code run">DELETE FROM students WHERE score IS NULL;</pre>
+<h4>Try a dangerous delete safely inside a transaction</h4>
+<pre class="code run">BEGIN;
+DELETE FROM students;
+SELECT COUNT(*) AS rows_inside_transaction FROM students;
+ROLLBACK;
+SELECT COUNT(*) AS rows_after_rollback FROM students;</pre>
+<div class="grid">
+<div class="card">🔗 <b>Foreign keys:</b> deleting a parent row is blocked, or cascades, depending on <code>ON DELETE</code>.</div>
+<div class="card">🧯 <b>Soft delete:</b> many apps add <code>is_active</code> and <code>UPDATE</code> it instead of deleting, so data can be recovered.</div>
+<div class="card">🔁 <b>Upsert:</b> “insert, or update if it exists” is <code>INSERT … ON CONFLICT</code> (PostgreSQL, SQLite) or <code>ON DUPLICATE KEY UPDATE</code> (MySQL).</div>
+</div>
+</section>
+
+<!-- ================= DQL ================= -->
+<section class="pane" id="p-dql" data-name="DQL" data-c="#8B5CF6" style="--c:#8B5CF6">
+<h2>🔍 DQL: Data Query Language (SELECT)</h2>
+<div class="rule"><b>SELECT</b> retrieves data. It never changes the table. The result is a new, temporary table.</div>
+<pre class="code">SELECT   columns
+FROM     table
+WHERE    row_filter
+GROUP BY grouping_columns
+HAVING   group_filter
+ORDER BY sort_columns
+LIMIT    n;</pre>
+<div class="tip">Reset the practice DB first (↩️ top right) so the results match the notes.</div>
+
+<h3>1 · Choosing columns, aliases, DISTINCT</h3>
+<pre class="code run">SELECT * FROM students;</pre>
+<pre class="code run">SELECT name, city FROM students;</pre>
+<pre class="code run">SELECT name AS student, score AS marks FROM students;</pre>
+<pre class="code run">SELECT DISTINCT city FROM students;</pre>
+<p><code>*</code> means all columns (fine for exploring, avoid it in production code). <code>AS</code> renames a column in the result only. <code>DISTINCT</code> removes duplicate rows.</p>
+
+<h3>2 · WHERE: filtering rows</h3>
+<div class="ts"><table class="cs"><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><code>= &lt;&gt; &gt; &lt; &gt;= &lt;=</code></td><td>compare (<code>&lt;&gt;</code> or <code>!=</code> is “not equal”)</td><td>age &gt;= 25</td></tr>
+<tr><td><code>AND OR NOT</code></td><td>combine conditions</td><td>course = 'SQL' AND score &gt; 70</td></tr>
+<tr><td><code>BETWEEN</code></td><td>inclusive range</td><td>age BETWEEN 20 AND 25</td></tr>
+<tr><td><code>IN</code></td><td>matches any in a list</td><td>city IN ('Chennai','Pune')</td></tr>
+<tr><td><code>LIKE</code></td><td><code>%</code> any text, <code>_</code> one character</td><td>name LIKE 'A%'</td></tr>
+<tr><td><code>IS NULL</code></td><td>missing value test</td><td>score IS NULL</td></tr></table></div>
+<pre class="code run">SELECT name, age FROM students WHERE age &gt;= 25;</pre>
+<pre class="code run">SELECT * FROM students WHERE course = 'SQL' AND score &gt; 70;</pre>
+<pre class="code run">SELECT name, city FROM students WHERE city IN ('Chennai', 'Pune');</pre>
+<pre class="code run">SELECT name, age FROM students WHERE age BETWEEN 20 AND 25;</pre>
+<pre class="code run">SELECT name FROM students WHERE name LIKE 'A%';</pre>
+<h4>NULL needs IS NULL</h4>
+<pre class="code run">SELECT name FROM students WHERE score = NULL;</pre>
+<pre class="code run">SELECT name FROM students WHERE score IS NULL;</pre>
+<div class="warn">NULL means “unknown”, so <code>score = NULL</code> is never true. It returns <b>0 rows</b>. Use <code>IS NULL</code> / <code>IS NOT NULL</code>.</div>
+
+<h3>3 · ORDER BY and LIMIT</h3>
+<pre class="code run">SELECT name, score FROM students ORDER BY score DESC;</pre>
+<pre class="code run">SELECT name, course, score FROM students ORDER BY course ASC, score DESC;</pre>
+<h4>Top 3 scorers</h4>
+<pre class="code run">SELECT name, score FROM students
+ORDER BY score DESC
+LIMIT 3;</pre>
+<div class="ts"><table class="cs"><tr><th>Database</th><th>Limit rows</th></tr>
+<tr><td>MySQL, PostgreSQL, SQLite</td><td><code>LIMIT 3</code> (and <code>OFFSET 3</code> to skip rows)</td></tr>
+<tr><td>SQL Server</td><td><code>SELECT TOP 3 …</code></td></tr>
+<tr><td>Oracle 12c+ and standard SQL</td><td><code>FETCH FIRST 3 ROWS ONLY</code></td></tr></table></div>
+<p>Default sort is ascending. Where NULLs land differs by database. In SQLite they come first in ASC order.</p>
+
+<h3>4 · Aggregate functions</h3>
+<p>Collapse many rows into one value: <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>.</p>
+<pre class="code run">SELECT COUNT(*) AS all_rows,
+       COUNT(score) AS with_score,
+       ROUND(AVG(score), 1) AS avg_score,
+       MIN(score) AS lowest,
+       MAX(score) AS highest
+FROM students;</pre>
+<div class="tip"><b>COUNT(*)</b> counts rows. <b>COUNT(column)</b> counts only non-NULL values. Aggregates like AVG ignore NULLs too.</div>
+
+<h3>5 · GROUP BY and HAVING</h3>
+<pre class="code run">SELECT course,
+       COUNT(*) AS students,
+       ROUND(AVG(score), 1) AS avg_score
+FROM students
+GROUP BY course;</pre>
+<pre class="code run">SELECT course, COUNT(*) AS students
+FROM students
+GROUP BY course
+HAVING COUNT(*) &gt;= 3;</pre>
+<div class="grid">
+<div class="card"><b>WHERE</b> filters <u>rows</u> before grouping. It can’t use aggregates.</div>
+<div class="card"><b>HAVING</b> filters <u>groups</u> after grouping. It can use COUNT, AVG, …</div>
+<div class="card">Every selected column must be in <b>GROUP BY</b> or inside an aggregate.</div>
+</div>
+
+<h3>6 · Expressions, functions and CASE</h3>
+<pre class="code run">SELECT UPPER(name) AS name_caps,
+       LENGTH(name) AS letters,
+       name || ' (' || course || ')' AS label
+FROM students;</pre>
+<pre class="code run">SELECT name, score,
+  CASE
+    WHEN score IS NULL THEN 'Pending'
+    WHEN score &gt;= 90 THEN 'A'
+    WHEN score &gt;= 75 THEN 'B'
+    ELSE 'C'
+  END AS grade
+FROM students;</pre>
+<p><code>||</code> joins text in standard SQL, PostgreSQL, Oracle and SQLite. MySQL uses <code>CONCAT(a, b)</code>. SQL Server uses <code>+</code> or CONCAT.</p>
+
+<h3>7 · How the database actually runs a SELECT</h3>
+<p>You <i>write</i> SELECT first, but the engine <i>evaluates</i> it fifth. This explains why you can’t use a SELECT alias inside WHERE.</p>
+<div id="ordSvg"></div>
+<p>Next topic after the basics: <b>JOINs</b>, which combine rows from several tables.</p>
+</section>
+
+<!-- ================= PLAYGROUND ================= -->
+<section class="pane" id="p-play" data-name="Playground" data-c="#2E9E5B" style="--c:#2E9E5B">
+<h2>🎮 SQL playground</h2>
+<p>Write any SQL (several statements separated by <code>;</code>) and press <b>Run</b> or <b>Ctrl + Enter</b>. Click a table chip to preview it.</p>
+<div class="card" style="margin-top:6px"><b>Tables:</b> <span id="tbls"></span></div>
+<textarea class="ed" id="ed" spellcheck="false" aria-label="SQL editor">SELECT * FROM students;</textarea>
+<div><button class="btn" id="go">▶ Run</button><button class="btn alt" id="clr">Clear</button> <span style="font-size:13px;color:var(--mut)">Samples:</span>
+<button class="chip" data-s="SELECT city, COUNT(*) AS n FROM students GROUP BY city ORDER BY n DESC;">count by city</button>
+<button class="chip" data-s="SELECT name, score FROM students WHERE score IS NOT NULL ORDER BY score DESC LIMIT 5;">top 5</button>
+<button class="chip" data-s="CREATE TABLE courses (course_id INTEGER PRIMARY KEY, course_name TEXT);&#10;INSERT INTO courses VALUES (1,'Python'),(2,'SQL');&#10;SELECT * FROM courses;">create + insert</button></div>
+<div class="out" id="pgOut"></div>
+<h3>🧱 Query builder</h3>
+<div class="card">
+<div><b>Columns:</b> <span id="bc"></span> <label class="ck"><input type="checkbox" id="bd"> DISTINCT</label></div>
+<div style="margin-top:6px"><b>WHERE</b> <select class="in" id="bw"></select> <select class="in" id="bo"><option>=</option><option>&lt;&gt;</option><option>&gt;</option><option>&gt;=</option><option>&lt;</option><option>&lt;=</option><option>LIKE</option><option>IN</option><option>BETWEEN</option><option>IS NULL</option><option>IS NOT NULL</option></select> <input class="in" id="bv" placeholder="value (IN / BETWEEN: a,b)" style="width:210px"></div>
+<div style="margin-top:6px"><b>ORDER BY</b> <select class="in" id="bs"></select> <select class="in" id="bdir"><option>ASC</option><option>DESC</option></select> <b>LIMIT</b> <input class="in" id="bl" type="number" min="1" style="width:80px"></div>
+<pre class="code" id="bsql"></pre><button class="btn" id="bgo">▶ Build &amp; run</button><button class="btn alt" id="bcp">Copy to editor</button>
+</div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="pane" id="p-q" data-name="Practice quiz" data-c="#2E9E5B" style="--c:#2E9E5B">
+<h2>Practice quiz</h2><div id="quiz"></div><div class="say" id="score">Score: 0 / 10</div>
+</section>
+
+<!-- ================= CHEAT SHEET ================= -->
+<section class="pane" id="p-cs" data-name="Cheat sheet" data-c="#2E9E5B" style="--c:#2E9E5B">
+<h2>Cheat sheet</h2>
+<div class="ts"><table class="cs"><tr><th>Type</th><th>Command</th><th>What it does</th><th>Example</th></tr>
+<tr><td rowspan="4"><span class="tag" style="background:var(--ddl)">DDL</span></td><td>CREATE</td><td>make a table or object</td><td>CREATE TABLE t (id INT);</td></tr>
+<tr><td>ALTER</td><td>change a table’s structure</td><td>ALTER TABLE t ADD COLUMN c TEXT;</td></tr>
+<tr><td>DROP</td><td>delete the table entirely</td><td>DROP TABLE t;</td></tr>
+<tr><td>TRUNCATE</td><td>delete all rows, keep structure</td><td>TRUNCATE TABLE t;</td></tr>
+<tr><td rowspan="3"><span class="tag" style="background:var(--dml)">DML</span></td><td>INSERT</td><td>add rows</td><td>INSERT INTO t (a) VALUES (1);</td></tr>
+<tr><td>UPDATE</td><td>change values</td><td>UPDATE t SET a = 2 WHERE id = 1;</td></tr>
+<tr><td>DELETE</td><td>remove rows</td><td>DELETE FROM t WHERE id = 1;</td></tr>
+<tr><td><span class="tag" style="background:var(--dql)">DQL</span></td><td>SELECT</td><td>read data</td><td>SELECT a FROM t WHERE id = 1;</td></tr></table></div>
+<h3>Clause order</h3>
+<div class="ts"><table class="cs"><tr><th>You write</th><td>SELECT · FROM · WHERE · GROUP BY · HAVING · ORDER BY · LIMIT</td></tr><tr><th>Database runs</th><td>FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT</td></tr></table></div>
+<h3>Golden rules</h3>
+<div class="grid">
+<div class="card">👀 <b>Preview first:</b> run SELECT with your WHERE before UPDATE or DELETE.</div>
+<div class="card">🚧 <b>Never forget WHERE</b> on UPDATE and DELETE.</div>
+<div class="card">🔄 <b>Use transactions</b> for risky changes: BEGIN, check, COMMIT or ROLLBACK.</div>
+<div class="card">❓ <b>NULL</b> needs IS NULL. COUNT(col) skips NULLs.</div>
+<div class="card">📛 <b>List columns</b> in INSERT and avoid SELECT * in real code.</div>
+<div class="card">💣 <b>DROP and TRUNCATE</b> usually can’t be undone. Double-check the table name.</div>
+</div>
+<div class="mnemonic">DDL = structure · DML = data changes · DQL = questions</div>
+</section>
+
+</div></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const KW='CREATE|TABLE|INTEGER|INT|TEXT|VARCHAR|DECIMAL|DATE|PRIMARY|KEY|FOREIGN|REFERENCES|NOT|NULL|UNIQUE|CHECK|DEFAULT|CONSTRAINT|ON|DELETE|INSERT|INTO|VALUES|ALTER|ADD|DROP|COLUMN|RENAME|TO|TRUNCATE|UPDATE|SET|SELECT|DISTINCT|AS|FROM|WHERE|AND|OR|IN|BETWEEN|LIKE|IS|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|OFFSET|CASE|WHEN|THEN|ELSE|END|IF|EXISTS|BEGIN|COMMIT|ROLLBACK|COUNT|SUM|AVG|MIN|MAX|ROUND|UPPER|LENGTH|INDEX|VIEW|DATABASE|MODIFY|TYPE|CONFLICT|TOP|FETCH|FIRST|ROWS|ONLY|GRANT|REVOKE|SAVEPOINT';
+const RX=new RegExp(`(--[^\\n]*)|('[^']*')|\\b(${KW})\\b|\\b(\\d+)\\b`,'gi');
+const hl=t=>esc(t).replace(RX,(m,c,s,k,n)=>c?`<span class="cm">${c}</span>`:s?`<span class="s">${s}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const cell=v=>v===null||v===undefined?'<i class="nl">NULL</i>':esc(v);
+const T=(h,r,title)=>`${title?`<div class="cap">${title}</div>`:''}<div class="ts"><table class="t"><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.length?r.slice(0,100).map(row=>`<tr>${row.map(v=>`<td>${cell(v)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}"><i class="nl">(no rows)</i></td></tr>`}</table></div>`;
+const SEED=`CREATE TABLE students (student_id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, age INTEGER, course TEXT, score INTEGER, joined_on DATE);
+INSERT INTO students VALUES (1,'Asha','Chennai',22,'Python',88,'2025-01-10'),(2,'Bilal','Bengaluru',25,'SQL',74,'2025-01-15'),(3,'Chitra','Hyderabad',19,'Python',91,'2025-02-01'),(4,'Dev','Chennai',28,'Tableau',67,'2025-02-12'),(5,'Esha','Pune',23,'SQL',82,'2025-02-20'),(6,'Farhan','Bengaluru',31,'ML',95,'2025-03-03'),(7,'Gita','Hyderabad',21,'Python',NULL,'2025-03-08'),(8,'Hari',NULL,26,'SQL',59,'2025-03-10'),(9,'Isha','Pune',24,'ML',77,'2025-03-12'),(10,'Jay','Mumbai',29,'Tableau',85,'2025-03-15');`;
+const SH=['student_id','name','city','age','course','score','joined_on'];
+const SR=[[1,'Asha','Chennai',22,'Python',88,'2025-01-10'],[2,'Bilal','Bengaluru',25,'SQL',74,'2025-01-15'],[3,'Chitra','Hyderabad',19,'Python',91,'2025-02-01'],[4,'Dev','Chennai',28,'Tableau',67,'2025-02-12'],[5,'Esha','Pune',23,'SQL',82,'2025-02-20'],[6,'Farhan','Bengaluru',31,'ML',95,'2025-03-03'],[7,'Gita','Hyderabad',21,'Python',null,'2025-03-08'],[8,'Hari',null,26,'SQL',59,'2025-03-10'],[9,'Isha','Pune',24,'ML',77,'2025-03-12'],[10,'Jay','Mumbai',29,'Tableau',85,'2025-03-15']];
+$('#ovT').innerHTML=T(SH,SR,'students (10 rows)');
+
+/* ---------- SQL engine ---------- */
+const ENG='https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/';
+let SQLM,db,ready=false,failed=false;
+const setStatus=(t,c)=>{const s=$('#status');s.textContent=t;s.className=c||''};
+function resetDB(){if(!SQLM)return;if(db)db.close();db=new SQLM.Database();db.run(SEED);refreshTables();document.querySelectorAll('.out').forEach(o=>o.innerHTML='')}
+function boot(){initSqlJs({locateFile:f=>ENG+f}).then(m=>{SQLM=m;ready=true;resetDB();setStatus('🟢 SQL engine ready (SQLite)','ok')}).catch(fail)}
+function fail(){failed=true;setStatus('🔴 Engine not loaded: connect to the internet and reload','bad')}
+if(typeof initSqlJs!=='undefined')boot();else{const s=document.createElement('script');s.src=ENG+'sql-wasm.js';s.onload=boot;s.onerror=fail;document.head.append(s)}
+const stripC=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*--.*$/gm,'').trim();
+function split(s){const o=[];let b='',q=false;for(const ch of s){if(ch==="'")q=!q;if(ch===';'&&!q){o.push(b);b=''}else b+=ch}o.push(b);return o.map(x=>x.trim()).filter(Boolean)}
+function runSQL(sql){
+ if(!ready)return `<div class="res no">${failed?'❌ The SQL engine could not load. Connect to the internet and reload this page.':'⏳ The SQL engine is still loading. Try again in a moment.'}</div>`;
+ let html='';
+ for(let st of split(stripC(sql))){
+  let note='';const tm=st.match(/^truncate\s+(?:table\s+)?(\w+)/i);
+  if(tm){st='DELETE FROM '+tm[1];note=' · SQLite has no TRUNCATE, so DELETE FROM ran instead (real TRUNCATE is faster and resets counters)'}
+  const lab=`<div class="stl">${hl(st.length>100?st.slice(0,100)+'…':st)}</div>`;
+  try{
+   if(/^(select|with|pragma|explain)\b/i.test(st)){const r=db.exec(st);html+=lab+(r.length?r.map(x=>T(x.columns,x.values)).join(''):'<div class="res ok">✅ Query OK: 0 rows returned</div>')}
+   else{db.run(st);const dml=/^(insert|update|delete)/i.test(st),n=dml?db.getRowsModified():0;
+    html+=lab+`<div class="res ok">✅ ${dml?n+' row(s) affected':'Done'}${esc(note)}</div>`;
+    const m=st.match(/^(?:insert\s+into|update|delete\s+from|alter\s+table|create\s+table(?:\s+if\s+not\s+exists)?)\s+(\w+)/i);
+    if(m){try{const r=db.exec(`SELECT * FROM "${m[1]}"`);html+=r.length?T(r[0].columns,r[0].values,'📋 '+m[1]+' now'):`<div class="cap">📋 ${esc(m[1])} is now empty (0 rows)</div>`}catch(e){}}
+   }
+  }catch(e){try{db.run('ROLLBACK')}catch(_){}html+=lab+`<div class="res no">❌ ${esc(e.message)}</div>`;break}
+ }
+ refreshTables();return html||'<div class="res no">Nothing to run.</div>';
+}
+function refreshTables(){if(!ready)return;const r=db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"),ns=r.length?r[0].values.map(v=>v[0]):[];
+ $('#tbls').innerHTML=ns.map(n=>{let c='?';try{c=db.exec(`SELECT COUNT(*) FROM "${n}"`)[0].values[0][0]}catch(e){}return `<button class="chip" data-t="${esc(n)}">${esc(n)} · ${c} rows</button>`}).join('')||'<i>no tables</i>'}
+
+/* ---------- runnable examples ---------- */
+document.querySelectorAll('pre.code').forEach(p=>{const sql=p.textContent.trim();p.dataset.sql=sql;p.innerHTML=hl(sql);
+ if(p.classList.contains('run')){const w=document.createElement('div');w.innerHTML='<div class="bar"><button class="btn" data-run>▶ Run</button><button class="btn alt" data-edit>✏️ Edit in playground</button></div><div class="out"></div>';p.after(w)}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-run],[data-edit]');
+ if(b){const w=b.closest('.bar').parentNode,sql=w.previousElementSibling.dataset.sql;
+  if(b.hasAttribute('data-run'))w.querySelector('.out').innerHTML=runSQL(sql);else{$('#ed').value=sql;show('p-play');$('#ed').focus()}}
+ const c=e.target.closest('[data-t]');if(c){$('#ed').value=`SELECT * FROM ${c.dataset.t};`;$('#pgOut').innerHTML=runSQL($('#ed').value)}
+ const s=e.target.closest('[data-s]');if(s)$('#ed').value=s.dataset.s;
+});
+$('#rst').onclick=resetDB;
+
+/* ---------- playground ---------- */
+$('#go').onclick=()=>{$('#pgOut').innerHTML=runSQL($('#ed').value)};
+$('#clr').onclick=()=>{$('#ed').value='';$('#pgOut').innerHTML=''};
+$('#ed').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('#go').click()});
+$('#bc').innerHTML=SH.map(c=>`<label class="ck"><input type="checkbox" value="${c}" class="bcb"> ${c}</label>`).join('');
+$('#bw').innerHTML='<option value="">(no filter)</option>'+SH.map(c=>`<option>${c}</option>`).join('');
+$('#bs').innerHTML='<option value="">(no sorting)</option>'+SH.map(c=>`<option>${c}</option>`).join('');
+const fmt=v=>/^-?\d+(\.\d+)?$/.test(v.trim())?v.trim():"'"+v.trim().replace(/'/g,"''")+"'";
+function build(){const cols=[...document.querySelectorAll('.bcb:checked')].map(x=>x.value).join(', ')||'*';
+ let q=`SELECT ${$('#bd').checked?'DISTINCT ':''}${cols}\nFROM students`;const w=$('#bw').value,o=$('#bo').value,v=$('#bv').value;
+ if(w){if(/NULL/.test(o))q+=`\nWHERE ${w} ${o}`;else if(v.trim()){const p=v.split(',');q+=o==='IN'?`\nWHERE ${w} IN (${p.map(fmt).join(', ')})`:o==='BETWEEN'?`\nWHERE ${w} BETWEEN ${fmt(p[0])} AND ${fmt(p[1]||p[0])}`:`\nWHERE ${w} ${o} ${fmt(v)}`}}
+ if($('#bs').value)q+=`\nORDER BY ${$('#bs').value} ${$('#bdir').value}`;if($('#bl').value)q+=`\nLIMIT ${+$('#bl').value}`;
+ q+=';';$('#bsql').dataset.sql=q;$('#bsql').innerHTML=hl(q);return q}
+document.querySelectorAll('#p-play input,#p-play select').forEach(x=>{if(x.id!=='ed')x.addEventListener('input',build)});
+$('#bgo').onclick=()=>{$('#pgOut').innerHTML=runSQL(build())};$('#bcp').onclick=()=>{$('#ed').value=build()};build();
+
+/* ---------- DELETE / TRUNCATE / DROP widget ---------- */
+const WR=[[1,'Asha','Python'],[2,'Bilal','SQL'],[3,'Chitra','Python'],[4,'Dev','Tableau']];let wr,wd;
+function wdraw(m){$('#wT').innerHTML=wd?'<div class="ghost">💥 students_demo no longer exists: rows, columns, indexes and constraints are all gone.</div>':T(['id','name','course'],wr,'students_demo');if(m)$('#wM').innerHTML=m}
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const k=b.dataset.w;if(k==='reset'){wr=WR.map(r=>[...r]);wd=false;return wdraw('Pick a command.')}
+ if(wd)return wdraw('The table is already gone. Press Reset.');
+ if(k==='del'){const n=wr.length;wr=wr.filter(r=>r[1]!=='Dev');wdraw(`<b>DELETE</b> (DML) removed ${n-wr.length} row(s) matching the WHERE. Other rows and the structure remain.`)}
+ if(k==='trunc'){wr=[];wdraw('<b>TRUNCATE</b> (DDL) removed <u>all</u> rows in one go. The empty table, with its columns, is still there ready for new data.')}
+ if(k==='drop'){wd=true;wdraw('<b>DROP</b> (DDL) removed the table itself. Any query on it now fails with “no such table”.')}});
+wr=WR.map(r=>[...r]);wd=false;wdraw();
+
+/* ---------- execution order diagram ---------- */
+(()=>{const S=[['FROM','pick the table','#3B82F6'],['WHERE','filter rows','#F59E0B'],['GROUP BY','make groups','#0D9488'],['HAVING','filter groups','#EC4899'],['SELECT','pick columns','#8B5CF6'],['DISTINCT','drop duplicates','#0369A1'],['ORDER BY','sort','#EF4444'],['LIMIT','cut rows','#2E9E5B']];
+let b='<defs><marker id="oa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#14301F"/></marker></defs>';
+S.forEach(([n,d,c],i)=>{const x=8+(i%4)*150,y=i<4?8:104;b+=`<rect x="${x}" y="${y}" width="134" height="58" rx="12" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="2.5"/><circle cx="${x+16}" cy="${y+16}" r="11" fill="${c}"/><text x="${x+16}" y="${y+21}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${i+1}</text><text x="${x+74}" y="${y+28}" text-anchor="middle" font-size="14" font-weight="800">${n}</text><text x="${x+74}" y="${y+47}" text-anchor="middle" font-size="12">${d}</text>`;
+ if(i%4<3)b+=`<line x1="${x+136}" y1="${y+29}" x2="${x+148}" y2="${y+29}" stroke="#14301F" stroke-width="2.5" marker-end="url(#oa)"/>`});
+b+='<path d="M525 68 C525 92 75 80 75 100" fill="none" stroke="#14301F" stroke-width="2.5" marker-end="url(#oa)"/>';
+$('#ordSvg').innerHTML=`<svg viewBox="0 0 600 172" width="600" role="img" aria-label="Logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT">${b}</svg>`})();
+
+/* ---------- classification game ---------- */
+const CL=[["CREATE TABLE courses (id INT, name TEXT);",'DDL','CREATE defines a new structure.'],["INSERT INTO students (name) VALUES ('Asha');",'DML','INSERT adds data to a table.'],["SELECT name FROM students;",'DQL','SELECT only reads data.'],["TRUNCATE TABLE logs;",'DDL','TRUNCATE is DDL: it empties the whole table at the structure level.'],["UPDATE students SET age = 23 WHERE student_id = 1;",'DML','UPDATE modifies existing data.'],["ALTER TABLE students ADD COLUMN phone TEXT;",'DDL','ALTER changes the structure.'],["DELETE FROM students WHERE student_id = 4;",'DML','DELETE removes rows, so it is DML (unlike TRUNCATE).'],["DROP TABLE old_data;",'DDL','DROP removes the table itself.'],["SELECT course, COUNT(*) FROM students GROUP BY course;",'DQL','Still a SELECT: a read-only query.'],["GRANT SELECT ON students TO analyst;",'DCL','GRANT gives permissions.'],["REVOKE INSERT ON students FROM analyst;",'DCL','REVOKE takes permissions away.'],["COMMIT;",'TCL','COMMIT saves a transaction permanently.'],["ROLLBACK;",'TCL','ROLLBACK undoes uncommitted changes.'],["SAVEPOINT before_bonus;",'TCL','SAVEPOINT marks a point inside a transaction.']];
+let gi=0,gs=0,gd=0;const gorder=CL.map((_,i)=>i).sort(()=>Math.random()-.5);
+const gshow=()=>{const q=CL[gorder[gi%CL.length]];$('#gq').innerHTML=hl(q[0]);$('#gq').dataset.a=gorder[gi%CL.length]};gshow();
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const q=CL[+$('#gq').dataset.a],ok=b.dataset.g===q[1];gs+=ok;gd++;$('#gf').innerHTML=(ok?'✅ Correct! ':'❌ It is <b>'+q[1]+'</b>. ')+q[2]+` &nbsp; <b>Score ${gs}/${gd}</b>`;gi++;setTimeout(gshow,1400)});
+
+/* ---------- quiz ---------- */
+const Q=[['Which category does TRUNCATE belong to?',['DDL','DML','DQL','TCL'],0,'TRUNCATE empties a table at the structure level, so it is DDL.'],
+['Which command removes the table itself, including its structure?',['DELETE','TRUNCATE','DROP','UPDATE'],2,'DROP removes the whole object.'],
+['You run UPDATE students SET city = \'Pune\'; with no WHERE. What happens?',['Error','Only the first row changes','Every row changes','Nothing'],2,'Without WHERE, an UPDATE affects all rows.'],
+['Which of these can use a WHERE clause?',['TRUNCATE','DELETE','DROP','CREATE'],1,'DELETE can filter rows. TRUNCATE and DROP cannot.'],
+['Which clause filters groups after GROUP BY?',['WHERE','HAVING','ORDER BY','LIMIT'],1,'HAVING filters groups; WHERE filters rows before grouping.'],
+['COUNT(*) is 10 but COUNT(score) is 9. Why?',['One duplicate','One score is NULL','One row is deleted','A bug'],1,'COUNT(column) skips NULLs; COUNT(*) counts rows.'],
+['Which query correctly finds students with no score?',['WHERE score = NULL','WHERE score IS NULL','WHERE score = 0','WHERE score == NULL'],1,'NULL is tested with IS NULL.'],
+['Which pattern matches names starting with A?',['LIKE \'%A\'','LIKE \'A%\'','= \'A*\'','IN (\'A\')'],1,'% stands for any text, so \'A%\' means “A followed by anything”.'],
+['Which clause does the database evaluate first?',['SELECT','WHERE','FROM','ORDER BY'],2,'FROM comes first, then WHERE, GROUP BY, HAVING, SELECT, ORDER BY.'],
+['Which statement is DML?',['ALTER TABLE t ADD c INT;','INSERT INTO t VALUES (1);','CREATE TABLE t (c INT);','DROP TABLE t;'],1,'INSERT adds data, which is DML. The others change structure.']];
+let sc=0,done=0;
+$('#quiz').innerHTML=Q.map((q,i)=>`<div class="card"><b>${i+1}. ${esc(q[0])}</b>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${esc(o)}</button>`).join('')}<div id="y${i}"></div></div>`).join('');
+$('#quiz').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.parentNode.dataset.d)return;const i=+b.dataset.q,j=+b.dataset.j,ok=j===Q[i][2];b.parentNode.dataset.d=1;b.classList.add(ok?'ok':'no');if(!ok)b.parentNode.querySelectorAll('.opt')[Q[i][2]].classList.add('ok');$('#y'+i).textContent=(ok?'✅ ':'❌ ')+Q[i][3];sc+=ok;done++;$('#score').textContent=`Score: ${sc} / ${Q.length}`+(done===Q.length?(sc>=8?' 🎉 Excellent!':' – review the notes and try again.'):'')};
+
+/* ---------- nav ---------- */
+const tabs=$('#tabs');
+document.querySelectorAll('.pane').forEach(p=>{const b=document.createElement('button');b.className='tab';b.textContent=p.dataset.name;b.style.setProperty('--c',p.dataset.c);b.dataset.id=p.id;b.onclick=()=>show(p.id);tabs.append(b)});
+function show(id){document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===id));tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));scrollTo({top:0,behavior:'smooth'});location.hash=id}
+show(location.hash.slice(1)&&$(location.hash)?location.hash.slice(1):'p-ov');
+</script>
+</body>
+</html>
